@@ -1,55 +1,72 @@
 import { Injectable } from '@angular/core';
+
+import { toGregorian, toJalaali, isLeapJalaaliYear, jalaaliMonthLength } from 'jalaali-js';
+
 import { CalendarDate } from '../models/calendar-date';
 
 @Injectable({
   providedIn: 'root',
 })
 export class JalaliCalendarService {
-  private readonly leapYears = [1, 5, 9, 13, 17, 22, 26, 30];
+  /**
+   * Get current Jalali date
+   */
+  getToday(): {
+    jy: number;
+    jm: number;
+    jd: number;
+  } {
+    const today = new Date();
 
+    return toJalaali(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  }
+
+  /**
+   * Check Jalali leap year
+   */
   isLeapYear(year: number): boolean {
-    const remainder = year % 33;
-
-    return this.leapYears.includes(remainder);
+    return isLeapJalaaliYear(year);
   }
 
+  /**
+   * Get number of days in Jalali month
+   */
   getDaysInMonth(year: number, month: number): number {
-    // فروردین تا شهریور
-    if (month >= 1 && month <= 6) {
-      return 31;
-    }
-
-    // مهر تا بهمن
-    if (month >= 7 && month <= 11) {
-      return 30;
-    }
-
-    // اسفند
-    return this.isLeapYear(year) ? 30 : 29;
+    return jalaaliMonthLength(year, month);
   }
 
+  /**
+   * Generate calendar days
+   */
   getMonthDays(year: number, month: number): CalendarDate[] {
     const days: CalendarDate[] = [];
 
     const firstDay = this.getFirstDayOfMonth(year, month);
 
-    // خانه های خالی قبل از شروع ماه
-
+    /**
+     * Empty cells before first day
+     */
     for (let i = 0; i < firstDay; i++) {
       days.push({
         day: 0,
+
         month,
+
         year,
+
         isCurrentMonth: false,
+
         isToday: false,
+
         isEmpty: true,
       });
     }
 
     const totalDays = this.getDaysInMonth(year, month);
 
-    // روزهای ماه
-
+    /**
+     * Actual month days
+     */
     for (let day = 1; day <= totalDays; day++) {
       days.push({
         day,
@@ -60,7 +77,7 @@ export class JalaliCalendarService {
 
         isCurrentMonth: true,
 
-        isToday: false,
+        isToday: this.isToday(year, month, day),
 
         isEmpty: false,
 
@@ -77,25 +94,35 @@ export class JalaliCalendarService {
     return days;
   }
 
+  /**
+   * Get first weekday of month
+   *
+   * Calendar starts Saturday
+   */
   private getFirstDayOfMonth(year: number, month: number): number {
-    /**
-     * موقت:
-     * بعداً این قسمت را با
-     * Jalali -> Gregorian conversion
-     * جایگزین می‌کنیم.
-     */
+    const gregorian = toGregorian(year, month, 1);
 
-    const date = new Date(year, month - 1, 1);
+    const date = new Date(gregorian.gy, gregorian.gm - 1, gregorian.gd);
 
     /**
-     * JavaScript:
-     * 0 = Sunday
-     * 6 = Saturday
+     * JS:
+     * Sunday = 0
+     * Monday = 1
+     * ...
+     * Saturday = 6
      *
-     * برای تقویم شمسی با شروع شنبه
-     * تبدیل می‌کنیم.
+     * Convert to:
+     * Saturday = 0
      */
+    return (date.getDay() + 1) % 7;
+  }
 
-    return date.getDay();
+  /**
+   * Check if selected date is today
+   */
+  private isToday(year: number, month: number, day: number): boolean {
+    const today = this.getToday();
+
+    return today.jy === year && today.jm === month && today.jd === day;
   }
 }
