@@ -1,0 +1,66 @@
+<div class="datepicker" dir="rtl">
+  <!-- Header -->
+  <div class="header">
+    <button type="button" (click)="previousMonth()">‹</button>
+
+    <select [value]="month" (change)="changeMonth(+$any($event.target).value)">
+      @for (item of months; track item.value) {
+        <option [value]="item.value">
+          {{ item.label }}
+        </option>
+      }
+    </select>
+
+    <select [value]="year" (change)="changeYear(+$any($event.target).value)">
+      @for (y of years; track y) {
+        <option [value]="y">
+          {{ y }}
+        </option>
+      }
+    </select>
+
+    <button type="button" (click)="nextMonth()">›</button>
+  </div>
+
+  <!-- Week Days -->
+  <div class="weekdays">
+    <div>ش</div>
+    <div>ی</div>
+    <div>د</div>
+    <div>س</div>
+    <div>چ</div>
+    <div>پ</div>
+    <div>ج</div>
+  </div>
+
+  <!-- Calendar Days -->
+  <div class="days">
+    @for (day of days; track $index) {
+      @if (day.isEmpty) {
+        <div class="empty"></div>
+      } @else {
+        <button
+          type="button"
+          class="day"
+          [class.selected]="isSelected(day)"
+          (click)="selectDay(day)"
+        >
+          {{ day.day }}
+        </button>
+      }
+    }
+  </div>
+
+  <!-- Selected Date Preview -->
+  @if (selectedDate) {
+    <div class="selected-value">
+      تاریخ انتخاب شده:
+
+      {{ selectedDate.jalaliDate?.year }}/
+
+      {{ selectedDate.jalaliDate?.month }}/
+
+      {{ selectedDate.jalaliDate?.day }}
+    </div>
+  }
+</div>
