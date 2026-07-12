@@ -1,63 +1,236 @@
-# NgxAngularDatepicker
+# ngx-angular-datepicker
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.0.
+A modern **Persian Jalali (Shamsi) Datepicker** component for Angular applications.
 
-## Code scaffolding
+`ngx-angular-datepicker` is a lightweight Angular standalone datepicker designed for Persian applications with full Jalali calendar support, RTL layout, Persian numbers, custom date formats, and optional time picker.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Features
 
-```bash
-ng generate component component-name
-```
+✨ Features included:
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- 🇮🇷 Jalali (Shamsi) calendar support
+- 🔢 Persian number formatting
+- ↔️ RTL support
+- 📅 Month and year selection
+- ⏰ Optional time picker
+- 🎨 Custom date format support
+- 🗓 Correct Jalali leap year handling
+- ⚡ Angular standalone component
+- 📦 Lightweight package
 
-```bash
-ng generate --help
-```
+---
 
-## Building
+# Installation
 
-To build the library, run:
-
-```bash
-ng build ngx-angular-datepicker
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-   ```bash
-   cd dist/ngx-angular-datepicker
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Install the package using npm:
 
 ```bash
-ng test
+npm install ngx-angular-datepicker
 ```
 
-## Running end-to-end tests
+---
 
-For end-to-end (e2e) testing, run:
+# Usage
 
-```bash
-ng e2e
+Import the standalone component:
+
+```ts
+import { Component } from '@angular/core';
+import { NgxDatePickerComponent, JalaliDate } from 'ngx-angular-datepicker';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [NgxDatePickerComponent],
+  template: `
+    <ngx-date-picker [value]="selectedDate" (dateChange)="onDateChange($event)"> </ngx-date-picker>
+  `,
+})
+export class AppComponent {
+  selectedDate: JalaliDate = {
+    year: 1405,
+    month: 4,
+    day: 20,
+  };
+
+  onDateChange(date: JalaliDate): void {
+    console.log('Selected date:', date);
+  }
+}
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+# Basic Example
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```html
+<ngx-date-picker></ngx-date-picker>
+```
+
+If no value is provided, the component automatically uses today's Jalali date.
+
+---
+
+# Set Default Date
+
+You can provide an initial selected date:
+
+```html
+<ngx-date-picker
+  [value]="{
+    year: 1405,
+    month: 4,
+    day: 20
+  }"
+>
+</ngx-date-picker>
+```
+
+Output:
+
+```ts
+{
+  year: 1405,
+  month: 4,
+  day: 20
+}
+```
+
+---
+
+# Enable Time Picker
+
+Enable hour and minute selection:
+
+```html
+<ngx-date-picker [enableTime]="true"> </ngx-date-picker>
+```
+
+Output:
+
+```ts
+{
+  year: 1405,
+  month: 4,
+  day: 20,
+  hour: 14,
+  minute: 30
+}
+```
+
+---
+
+# Custom Date Format
+
+You can customize the displayed date format:
+
+```html
+<ngx-date-picker format="DD MMMM YYYY"> </ngx-date-picker>
+```
+
+Examples:
+
+| Format         | Output        |
+| -------------- | ------------- |
+| `YYYY/MM/DD`   | ۱۴۰۵/۰۵/۲۰    |
+| `DD-MM-YYYY`   | ۲۰-۰۵-۱۴۰۵    |
+| `DD MMMM YYYY` | ۲۰ مرداد ۱۴۰۵ |
+| `MMMM YYYY`    | مرداد ۱۴۰۵    |
+
+Available tokens:
+
+| Token | Description             |
+| ----- | ----------------------- |
+| YYYY  | Jalali year             |
+| MM    | Numeric month           |
+| DD    | Numeric day             |
+| MMMM  | Full Persian month name |
+
+---
+
+# Events
+
+## dateChange
+
+Triggered when the user confirms the selected date.
+
+Example:
+
+```html
+<ngx-date-picker (dateChange)="dateChanged($event)"> </ngx-date-picker>
+```
+
+```ts
+dateChanged(date: JalaliDate): void {
+
+  console.log(date);
+
+}
+```
+
+---
+
+# Configuration Options
+
+| Option     | Type       | Default    | Description           |
+| ---------- | ---------- | ---------- | --------------------- |
+| value      | JalaliDate | undefined  | Initial selected date |
+| enableTime | boolean    | false      | Enable time picker    |
+| format     | string     | YYYY/MM/DD | Display date format   |
+
+---
+
+# Angular Compatibility
+
+| Angular Version | Support |
+| --------------- | ------- |
+| Angular 20      | ✅      |
+| Angular 19      | ✅      |
+| Angular 18      | ✅      |
+
+---
+
+# Contributing
+
+Contributions are welcome ❤️
+
+If you find a bug, have an idea, or want to improve this project:
+
+- Open an issue
+- Submit a pull request
+- Share your feedback
+
+I would be happy to see developers from the Angular community contribute and help make this package better.
+
+---
+
+# Author
+
+Created by **Araz Shamsaddinlouy**
+
+Senior Front-End Engineer focused on:
+
+- Angular
+- React
+- Next.js
+- TypeScript
+
+## Connect with me
+
+LinkedIn:
+
+https://linkedin.com/in/araz-shams
+
+Portfolio:
+
+https://arazshams.vercel.app
+
+GitHub:
+
+https://github.com/arazshamsaddinlouy
+
+---
+
+# License
+
+MIT License

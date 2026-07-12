@@ -1,11 +1,24 @@
 {
   "name": "ngx-angular-datepicker",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "description": "Persian Jalali datepicker component for Angular with RTL support, Persian numbers, custom date formats and optional time picker.",
+  "keywords": [
+    "angular",
+    "datepicker",
+    "jalali",
+    "persian",
+    "shamsi",
+    "calendar",
+    "rtl"
+  ],
+  "author": "Araz Shamsaddinlouy",
+  "license": "MIT",
   "peerDependencies": {
     "@angular/common": "^20.3.0",
     "@angular/core": "^20.3.0"
   },
   "dependencies": {
+    "jalaali-js": "^1.2.8",
     "tslib": "^2.3.0"
   },
   "sideEffects": false
