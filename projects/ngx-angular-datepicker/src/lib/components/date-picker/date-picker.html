@@ -1,40 +1,63 @@
-<div class="datepicker" dir="rtl">
+<div class="datepicker-container">
   <!-- Input -->
+  <div class="input-wrapper" [class.disabled]="disabled" (click)="toggleCalendar()">
+    <input
+      type="text"
+      readonly
+      [value]="getFormattedDate()"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+    />
 
-  <div class="input-wrapper" (click)="toggleCalendar(); $event.stopPropagation()">
-    <input readonly [value]="getFormattedDate()" placeholder="انتخاب تاریخ" />
+    <button
+      type="button"
+      class="calendar-icon"
+      (click)="$event.stopPropagation(); toggleCalendar()"
+      [disabled]="disabled"
+      aria-label="open calendar"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M7 3V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
 
-    <svg class="calendar-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7 2V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path d="M17 3V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
 
-      <path d="M17 2V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2" />
 
-      <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2" />
+        <path d="M3 10H21" stroke="currentColor" stroke-width="2" />
 
-      <path d="M3 10H21" stroke="currentColor" stroke-width="2" />
-    </svg>
+        <path d="M8 14H8.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+
+        <path d="M12 14H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+
+        <path d="M16 14H16.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
   </div>
 
-  <!-- Calendar -->
-
+  <!-- Calendar Popup -->
   @if (isOpen) {
-    <div class="calendar-popup" (click)="$event.stopPropagation()">
+    <div class="calendar-panel" (click)="$event.stopPropagation()">
       <!-- Header -->
-
       <div class="header">
         <button type="button" (click)="previousMonth()">‹</button>
 
-        <select [value]="month" (change)="changeMonth(+$any($event.target).value)">
+        <select [(ngModel)]="month" (ngModelChange)="changeMonth($event)">
           @for (item of months; track item.value) {
-            <option [value]="item.value" [selected]="item.value === month">
+            <option [ngValue]="item.value">
               {{ item.label }}
             </option>
           }
         </select>
 
-        <select [value]="year" (change)="changeYear(+$any($event.target).value)">
+        <select [(ngModel)]="year" (ngModelChange)="changeYear($event)">
           @for (y of years; track y) {
-            <option [value]="y" [selected]="y === year">
+            <option [ngValue]="y">
               {{ formatNumber(y) }}
             </option>
           }
@@ -44,7 +67,6 @@
       </div>
 
       <!-- Current Month -->
-
       <div class="current-month-title">
         {{ getCurrentMonthName() }}
 
@@ -52,8 +74,7 @@
       </div>
 
       <!-- Week Days -->
-
-      <div class="weekdays">
+      <div class="week-days">
         <div>ش</div>
         <div>ی</div>
         <div>د</div>
@@ -63,18 +84,18 @@
         <div>ج</div>
       </div>
 
-      <!-- Days -->
-
-      <div class="days">
+      <!-- Days Grid -->
+      <div class="days-grid">
         @for (day of days; track $index) {
           @if (day.isEmpty) {
-            <div class="empty"></div>
+            <div class="empty-day"></div>
           } @else {
             <button
               type="button"
               class="day"
               [class.today]="day.isToday"
               [class.selected]="isSelected(day)"
+              [class.disabled]="isDisabled(day)"
               (click)="selectDay(day)"
             >
               {{ formatNumber(day.day) }}
@@ -84,34 +105,27 @@
       </div>
 
       <!-- Time Picker -->
-
       @if (enableTime) {
         <div class="time-picker">
-          <!-- Minute -->
+          <div class="time-field">
+            <label> ساعت </label>
+
+            <select [(ngModel)]="draftHour" (ngModelChange)="changeHour($event)">
+              @for (hour of hours; track hour) {
+                <option [ngValue]="hour">
+                  {{ formatNumber(hour) }}
+                </option>
+              }
+            </select>
+          </div>
 
           <div class="time-field">
             <label> دقیقه </label>
 
-            <select [(ngModel)]="minute" (change)="changeTime()">
-              @for (m of [].constructor(60); track $index) {
-                <option [value]="$index">
-                  {{ formatNumber($index) }}
-                </option>
-              }
-            </select>
-          </div>
-
-          <div class="time-separator">:</div>
-
-          <!-- Hour -->
-
-          <div class="time-field">
-            <label> ساعت </label>
-
-            <select [(ngModel)]="hour" (change)="changeTime()">
-              @for (h of [].constructor(24); track $index) {
-                <option [value]="$index">
-                  {{ formatNumber($index) }}
+            <select [(ngModel)]="draftMinute" (ngModelChange)="changeMinute($event)">
+              @for (minute of minutes; track minute) {
+                <option [ngValue]="minute">
+                  {{ formatNumber(minute) }}
                 </option>
               }
             </select>
@@ -119,36 +133,10 @@
         </div>
       }
 
-      <!-- Selected -->
-
-      @if (selectedDate?.jalaliDate; as date) {
-        <div class="selected-value">
-          تاریخ انتخاب شده:
-
-          {{ formatNumber(date.year) }}
-
-          /
-
-          {{ formatNumber(date.month) }}
-
-          /
-
-          {{ formatNumber(date.day) }}
-
-          @if (enableTime) {
-            -
-
-            {{ formatNumber(hour) }}
-
-            :
-
-            {{ formatNumber(minute) }}
-          }
-        </div>
-      }
+      <!-- Actions -->
 
       <div class="actions">
-        <button type="button" class="cancel-btn" (click)="cancel()">بستن</button>
+        <button type="button" class="cancel-btn" (click)="cancel()">انصراف</button>
 
         <button type="button" class="confirm-btn" (click)="confirm()">ثبت</button>
       </div>

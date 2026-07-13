@@ -1,51 +1,82 @@
 import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
 import { NgxDatePickerComponent, JalaliDate } from 'ngx-angular-datepicker';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [NgxDatePickerComponent],
+
+  imports: [ReactiveFormsModule, NgxDatePickerComponent],
+
   template: `
     <div class="container">
       <h2>ngx-angular-datepicker Demo</h2>
 
       <ngx-date-picker
-        format="DD MMMM YYYY"
-        [value]="selectedDate"
+        placeholder="تاریخ تولد"
+        [formControl]="birthDate"
+        [minDate]="{
+          year: 1405,
+          month: 4,
+          day: 1,
+        }"
+        [maxDate]="{
+          year: 1405,
+          month: 6,
+          day: 1,
+        }"
+        [disabledDates]="[
+          {
+            year: 1405,
+            month: 4,
+            day: 10,
+          },
+          {
+            year: 1405,
+            month: 4,
+            day: 11,
+          },
+        ]"
         [enableTime]="true"
-        (dateChange)="onDateChange($event)"
       >
       </ngx-date-picker>
 
-      @if (selectedDate) {
+      @if (birthDate.value) {
         <div class="result">
-          <div>تاریخ انتخاب شده:</div>
+          <div>تاریخ انتخابی:</div>
 
-          <strong>
-            {{ selectedDate.year }}
-
-            /
-
-            {{ selectedDate.month }}
+          <div>
+            {{ birthDate.value.year }}
 
             /
 
-            {{ selectedDate.day }}
-          </strong>
+            {{ birthDate.value.month }}
 
-          @if (selectedDate.hour !== undefined) {
+            /
+
+            {{ birthDate.value.day }}
+          </div>
+
+          @if (birthDate.value.hour !== undefined) {
             <div class="time">
               ساعت:
 
-              {{ selectedDate.hour }}
+              {{ birthDate.value.hour }}
 
               :
 
-              {{ selectedDate.minute }}
+              {{ birthDate.value.minute }}
             </div>
           }
         </div>
       }
+
+      <button class="btn" (click)="setDefaultDate()">ست کردن تاریخ</button>
+
+      <button class="btn danger" (click)="disablePicker()">Disable</button>
+
+      <button class="btn" (click)="enablePicker()">Enable</button>
     </div>
   `,
 
@@ -81,20 +112,62 @@ import { NgxDatePickerComponent, JalaliDate } from 'ngx-angular-datepicker';
 
       font-weight: 600;
     }
+
+    .btn {
+      margin-top: 20px;
+
+      margin-left: 10px;
+
+      padding: 10px 18px;
+
+      border: none;
+
+      border-radius: 10px;
+
+      background: #4f46e5;
+
+      color: white;
+
+      cursor: pointer;
+    }
+
+    .danger {
+      background: #dc2626;
+    }
   `,
 })
 export class App {
-  selectedDate: JalaliDate = {
-    year: 1400,
+  birthDate = new FormControl<JalaliDate | null>({
+    year: 1405,
+
     month: 4,
-    day: 10,
+
+    day: 20,
+
     hour: 14,
+
     minute: 30,
-  };
+  });
 
-  onDateChange(date: JalaliDate): void {
-    console.log('Selected date:', date);
+  setDefaultDate(): void {
+    this.birthDate.setValue({
+      year: 1405,
 
-    this.selectedDate = date;
+      month: 5,
+
+      day: 15,
+
+      hour: 10,
+
+      minute: 45,
+    });
+  }
+
+  disablePicker(): void {
+    this.birthDate.disable();
+  }
+
+  enablePicker(): void {
+    this.birthDate.enable();
   }
 }
