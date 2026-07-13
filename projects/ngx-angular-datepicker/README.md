@@ -2,7 +2,7 @@
 
 A modern **Persian Jalali (Shamsi) Datepicker** component for Angular applications.
 
-`ngx-angular-datepicker` is a lightweight Angular standalone datepicker designed for Persian applications with full Jalali calendar support, RTL layout, Persian numbers, custom date formats, and optional time picker.
+`ngx-angular-datepicker` is a lightweight Angular date picker designed for Persian applications with full Jalali calendar support, RTL layout, Persian numbers, custom date formats, optional time picker, date restrictions, and Angular Forms support.
 
 ## Features
 
@@ -15,8 +15,13 @@ A modern **Persian Jalali (Shamsi) Datepicker** component for Angular applicatio
 - ⏰ Optional time picker
 - 🎨 Custom date format support
 - 🗓 Correct Jalali leap year handling
-- ⚡ Angular standalone component
-- 📦 Lightweight package
+- ⚡ Angular Standalone Component support
+- 📦 NgModule support
+- 📝 Reactive Forms support
+- 🔗 ControlValueAccessor support
+- 🚫 Min / Max date limitation
+- 🚫 Disable specific dates
+- 🎯 Modern and lightweight UI
 
 ---
 
@@ -32,7 +37,9 @@ npm install ngx-angular-datepicker
 
 # Usage
 
-Import the standalone component:
+## Standalone Component
+
+For Angular standalone applications:
 
 ```ts
 import { Component } from '@angular/core';
@@ -61,10 +68,33 @@ export class AppComponent {
 
 ---
 
+# NgModule Support
+
+The package also supports traditional Angular module based applications.
+
+Import the module:
+
+```ts
+import { NgxAngularDatepickerModule } from 'ngx-angular-datepicker';
+
+@NgModule({
+  imports: [NgxAngularDatepickerModule],
+})
+export class AppModule {}
+```
+
+Then use:
+
+```html
+<ngx-date-picker> </ngx-date-picker>
+```
+
+---
+
 # Basic Example
 
 ```html
-<ngx-date-picker></ngx-date-picker>
+<ngx-date-picker> </ngx-date-picker>
 ```
 
 If no value is provided, the component automatically uses today's Jalali date.
@@ -78,10 +108,10 @@ You can provide an initial selected date:
 ```html
 <ngx-date-picker
   [value]="{
-    year: 1405,
-    month: 4,
-    day: 20
-  }"
+  year: 1405,
+  month: 4,
+  day: 20
+}"
 >
 </ngx-date-picker>
 ```
@@ -93,6 +123,45 @@ Output:
   year: 1405,
   month: 4,
   day: 20
+}
+```
+
+---
+
+# Reactive Forms Support
+
+The date picker supports Angular Reactive Forms using ControlValueAccessor.
+
+Example:
+
+```ts
+import { FormControl } from '@angular/forms';
+import { JalaliDate } from 'ngx-angular-datepicker';
+
+birthDate = new FormControl<JalaliDate | null>({
+  year: 1405,
+  month: 4,
+  day: 20,
+  hour: 14,
+  minute: 30,
+});
+```
+
+HTML:
+
+```html
+<ngx-date-picker [formControl]="birthDate"> </ngx-date-picker>
+```
+
+Selected value:
+
+```ts
+{
+  year: 1405,
+  month: 4,
+  day: 20,
+  hour: 14,
+  minute: 30
 }
 ```
 
@@ -139,32 +208,121 @@ Examples:
 
 Available tokens:
 
-| Token | Description             |
-| ----- | ----------------------- |
-| YYYY  | Jalali year             |
-| MM    | Numeric month           |
-| DD    | Numeric day             |
-| MMMM  | Full Persian month name |
+| Token | Description        |
+| ----- | ------------------ |
+| YYYY  | Jalali year        |
+| MM    | Numeric month      |
+| DD    | Numeric day        |
+| MMMM  | Persian month name |
 
 ---
 
-# Events
+# Min Date / Max Date
 
-## dateChange
-
-Triggered when the user confirms the selected date.
-
-Example:
+Limit selectable dates:
 
 ```html
-<ngx-date-picker (dateChange)="dateChanged($event)"> </ngx-date-picker>
+<ngx-date-picker
+  [minDate]="{
+  year:1405,
+  month:1,
+  day:1
+}"
+  [maxDate]="{
+  year:1405,
+  month:6,
+  day:1
+}"
+>
+</ngx-date-picker>
 ```
 
+---
+
+# Disable Specific Dates
+
+Disable selected dates:
+
+```html
+<ngx-date-picker
+  [disabledDates]="[
+
+ {
+   year:1405,
+   month:4,
+   day:10
+ },
+
+ {
+   year:1405,
+   month:4,
+   day:11
+ }
+
+]"
+>
+</ngx-date-picker>
+```
+
+---
+
+# Disable Component
+
+```html
+<ngx-date-picker [disabled]="true"> </ngx-date-picker>
+```
+
+---
+
+# Placeholder
+
+Custom input placeholder:
+
+```html
+<ngx-date-picker placeholder="تاریخ تولد"> </ngx-date-picker>
+```
+
+---
+
+# Complete Example
+
+```html
+<ngx-date-picker
+  placeholder="تاریخ تولد"
+  [value]="selectedDate"
+  [minDate]="{
+  year:1405,
+  month:1,
+  day:1
+}"
+  [maxDate]="{
+  year:1405,
+  month:12,
+  day:29
+}"
+  [disabledDates]="disabledDates"
+  [enableTime]="true"
+  format="DD MMMM YYYY"
+  (dateChange)="onDateChange($event)"
+>
+</ngx-date-picker>
+```
+
+---
+
+# JalaliDate Interface
+
 ```ts
-dateChanged(date: JalaliDate): void {
+export interface JalaliDate {
+  year: number;
 
-  console.log(date);
+  month: number;
 
+  day: number;
+
+  hour?: number;
+
+  minute?: number;
 }
 ```
 
@@ -172,11 +330,16 @@ dateChanged(date: JalaliDate): void {
 
 # Configuration Options
 
-| Option     | Type       | Default    | Description           |
-| ---------- | ---------- | ---------- | --------------------- |
-| value      | JalaliDate | undefined  | Initial selected date |
-| enableTime | boolean    | false      | Enable time picker    |
-| format     | string     | YYYY/MM/DD | Display date format   |
+| Option        | Type         | Default      | Description             |
+| ------------- | ------------ | ------------ | ----------------------- |
+| value         | JalaliDate   | undefined    | Initial selected date   |
+| placeholder   | string       | انتخاب تاریخ | Input placeholder       |
+| enableTime    | boolean      | false        | Enable time picker      |
+| format        | string       | YYYY/MM/DD   | Display format          |
+| minDate       | JalaliDate   | undefined    | Minimum selectable date |
+| maxDate       | JalaliDate   | undefined    | Maximum selectable date |
+| disabledDates | JalaliDate[] | []           | Disabled dates          |
+| disabled      | boolean      | false        | Disable component       |
 
 ---
 
@@ -187,6 +350,9 @@ dateChanged(date: JalaliDate): void {
 | Angular 20      | ✅      |
 | Angular 19      | ✅      |
 | Angular 18      | ✅      |
+| Angular 17      | ✅      |
+| Angular 16      | ✅      |
+| Angular 15      | ✅      |
 
 ---
 
