@@ -1,45 +1,48 @@
-# ngx-angular-datepicker
+<div align="center">
 
-A modern **Persian Jalali (Shamsi) Datepicker** component for Angular applications.
+# 📅 ngx-angular-datepicker
 
-`ngx-angular-datepicker` is a lightweight Angular date picker designed for Persian applications with full Jalali calendar support, RTL layout, Persian numbers, custom date formats, optional time picker, date restrictions, and Angular Forms support.
+### A modern Jalali (Shamsi) datepicker for Angular
 
-## Features
+**Persian calendar · RTL · Persian numerals · Angular Forms · Optional time selection**
 
-✨ Features included:
+[**Source code**](https://github.com/arazshamsaddinlouy/ngx-persian-datepicker) · [**npm package**](https://www.npmjs.com/package/ngx-angular-datepicker) · [**Report an issue**](https://github.com/arazshamsaddinlouy/ngx-persian-datepicker/issues)
 
-- 🇮🇷 Jalali (Shamsi) calendar support
-- 🔢 Persian number formatting
-- ↔️ RTL support
-- 📅 Month and year selection
-- ⏰ Optional time picker
-- 🎨 Custom date format support
-- 🗓 Correct Jalali leap year handling
-- ⚡ Angular Standalone Component support
-- 📦 NgModule support
-- 📝 Reactive Forms support
-- 🔗 ControlValueAccessor support
-- 🚫 Min / Max date limitation
-- 🚫 Disable specific dates
-- 🎯 Modern and lightweight UI
+</div>
 
 ---
 
-# Installation
+## Overview
 
-Install the package using npm:
+`ngx-angular-datepicker` is an Angular date selection component focused on applications that work with the **Persian (Jalali/Shamsi) calendar**.
+
+It supports right-to-left interfaces, Persian digit formatting, date restrictions, optional time selection, and integration with Angular forms. The code lives in the [**ngx-persian-datepicker** repository](https://github.com/arazshamsaddinlouy/ngx-persian-datepicker); the **npm/import name is `ngx-angular-datepicker`**.
+
+> **Naming:** `ngx-persian-datepicker` = GitHub repository/workspace name. `ngx-angular-datepicker` = package name used by the current public documentation. These names do not need to match; use the package name in installation commands and TypeScript imports.
+
+## Features
+
+- **Jalali calendar:** Persian months and date selection, including leap-year handling.
+- **RTL support:** Layout tailored to right-to-left interfaces.
+- **Persian numerals:** Display dates using Persian digits.
+- **Month/year navigation:** Fast access to different months and years.
+- **Optional time picker:** Enable hours and minutes when needed.
+- **Date formatting:** Configurable formats including numeric dates and Persian month names.
+- **Date limits:** Minimum and maximum allowed dates.
+- **Disabled dates:** Prevent selection of specific dates.
+- **Angular integration:** Standalone component and `NgModule` usage, with Reactive Forms / `ControlValueAccessor` support.
+
+## Installation
+
+Install the **package**, not the GitHub repository name:
 
 ```bash
 npm install ngx-angular-datepicker
 ```
 
----
+> Check the [npm package page](https://www.npmjs.com/package/ngx-angular-datepicker) for the currently published version and Angular peer-dependency requirements before upgrading. This repository's root workspace currently uses Angular 20; compatibility with older Angular versions is not independently verified here.
 
-# Usage
-
-## Standalone Component
-
-For Angular standalone applications:
+## Quick start — standalone Angular component
 
 ```ts
 import { Component } from '@angular/core';
@@ -50,31 +53,105 @@ import { NgxDatePickerComponent, JalaliDate } from 'ngx-angular-datepicker';
   standalone: true,
   imports: [NgxDatePickerComponent],
   template: `
-    <ngx-date-picker [value]="selectedDate" (dateChange)="onDateChange($event)"> </ngx-date-picker>
+    <ngx-date-picker
+      [value]="selectedDate"
+      (dateChange)="onDateChange($event)"
+    />
   `,
 })
 export class AppComponent {
-  selectedDate: JalaliDate = {
-    year: 1405,
-    month: 4,
-    day: 20,
-  };
+  selectedDate: JalaliDate = { year: 1405, month: 4, day: 20 };
 
   onDateChange(date: JalaliDate): void {
-    console.log('Selected date:', date);
+    this.selectedDate = date;
   }
 }
 ```
 
----
+This example follows the public API documented by the project. The date value is a structured Jalali date rather than a native JavaScript `Date`.
 
-# NgModule Support
+## Usage examples
 
-The package also supports traditional Angular module based applications.
+### Reactive Forms
 
-Import the module:
+Import `ReactiveFormsModule` wherever the component is used:
 
 ```ts
+import { Component } from '@angular/core';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { NgxDatePickerComponent, JalaliDate } from 'ngx-angular-datepicker';
+
+@Component({
+  selector: 'app-birth-date',
+  standalone: true,
+  imports: [ReactiveFormsModule, NgxDatePickerComponent],
+  template: `<ngx-date-picker [formControl]="birthDate" />`,
+})
+export class BirthDateComponent {
+  birthDate = new FormControl<JalaliDate | null>({
+    year: 1405,
+    month: 4,
+    day: 20,
+  });
+}
+```
+
+### Enable time selection
+
+```html
+<ngx-date-picker [enableTime]="true" />
+```
+
+When time selection is enabled, the selected value may include optional `hour` and `minute` fields.
+
+### Date formatting
+
+```html
+<ngx-date-picker format="YYYY/MM/DD" />
+<ngx-date-picker format="DD MMMM YYYY" />
+```
+
+| Token | Meaning |
+| --- | --- |
+| `YYYY` | Jalali year |
+| `MM` | Numeric month |
+| `DD` | Day of month |
+| `MMMM` | Persian month name |
+
+### Restrict and disable dates
+
+```ts
+import type { JalaliDate } from 'ngx-angular-datepicker';
+
+minDate: JalaliDate = { year: 1405, month: 1, day: 1 };
+maxDate: JalaliDate = { year: 1405, month: 12, day: 29 };
+disabledDates: JalaliDate[] = [
+  { year: 1405, month: 4, day: 10 },
+  { year: 1405, month: 4, day: 11 },
+];
+```
+
+```html
+<ngx-date-picker
+  [minDate]="minDate"
+  [maxDate]="maxDate"
+  [disabledDates]="disabledDates"
+  placeholder="تاریخ تولد"
+/>
+```
+
+### Disabled state
+
+```html
+<ngx-date-picker [disabled]="true" />
+```
+
+### Using NgModule
+
+For module-based Angular applications, the existing project documentation describes the following API:
+
+```ts
+import { NgModule } from '@angular/core';
 import { NgxAngularDatepickerModule } from 'ngx-angular-datepicker';
 
 @NgModule({
@@ -83,320 +160,72 @@ import { NgxAngularDatepickerModule } from 'ngx-angular-datepicker';
 export class AppModule {}
 ```
 
-Then use:
+## Public API
 
-```html
-<ngx-date-picker> </ngx-date-picker>
-```
-
----
-
-# Basic Example
-
-```html
-<ngx-date-picker> </ngx-date-picker>
-```
-
-If no value is provided, the component automatically uses today's Jalali date.
-
----
-
-# Set Default Date
-
-You can provide an initial selected date:
-
-```html
-<ngx-date-picker
-  [value]="{
-  year: 1405,
-  month: 4,
-  day: 20
-}"
->
-</ngx-date-picker>
-```
-
-Output:
-
-```ts
-{
-  year: 1405,
-  month: 4,
-  day: 20
-}
-```
-
----
-
-# Reactive Forms Support
-
-The date picker supports Angular Reactive Forms using ControlValueAccessor.
-
-Example:
-
-```ts
-import { FormControl } from '@angular/forms';
-import { JalaliDate } from 'ngx-angular-datepicker';
-
-birthDate = new FormControl<JalaliDate | null>({
-  year: 1405,
-  month: 4,
-  day: 20,
-  hour: 14,
-  minute: 30,
-});
-```
-
-HTML:
-
-```html
-<ngx-date-picker [formControl]="birthDate"> </ngx-date-picker>
-```
-
-Selected value:
-
-```ts
-{
-  year: 1405,
-  month: 4,
-  day: 20,
-  hour: 14,
-  minute: 30
-}
-```
-
----
-
-# Enable Time Picker
-
-Enable hour and minute selection:
-
-```html
-<ngx-date-picker [enableTime]="true"> </ngx-date-picker>
-```
-
-Output:
-
-```ts
-{
-  year: 1405,
-  month: 4,
-  day: 20,
-  hour: 14,
-  minute: 30
-}
-```
-
----
-
-# Custom Date Format
-
-You can customize the displayed date format:
-
-```html
-<ngx-date-picker format="DD MMMM YYYY"> </ngx-date-picker>
-```
-
-Examples:
-
-| Format         | Output        |
-| -------------- | ------------- |
-| `YYYY/MM/DD`   | ۱۴۰۵/۰۵/۲۰    |
-| `DD-MM-YYYY`   | ۲۰-۰۵-۱۴۰۵    |
-| `DD MMMM YYYY` | ۲۰ مرداد ۱۴۰۵ |
-| `MMMM YYYY`    | مرداد ۱۴۰۵    |
-
-Available tokens:
-
-| Token | Description        |
-| ----- | ------------------ |
-| YYYY  | Jalali year        |
-| MM    | Numeric month      |
-| DD    | Numeric day        |
-| MMMM  | Persian month name |
-
----
-
-# Min Date / Max Date
-
-Limit selectable dates:
-
-```html
-<ngx-date-picker
-  [minDate]="{
-  year:1405,
-  month:1,
-  day:1
-}"
-  [maxDate]="{
-  year:1405,
-  month:6,
-  day:1
-}"
->
-</ngx-date-picker>
-```
-
----
-
-# Disable Specific Dates
-
-Disable selected dates:
-
-```html
-<ngx-date-picker
-  [disabledDates]="[
-
- {
-   year:1405,
-   month:4,
-   day:10
- },
-
- {
-   year:1405,
-   month:4,
-   day:11
- }
-
-]"
->
-</ngx-date-picker>
-```
-
----
-
-# Disable Component
-
-```html
-<ngx-date-picker [disabled]="true"> </ngx-date-picker>
-```
-
----
-
-# Placeholder
-
-Custom input placeholder:
-
-```html
-<ngx-date-picker placeholder="تاریخ تولد"> </ngx-date-picker>
-```
-
----
-
-# Complete Example
-
-```html
-<ngx-date-picker
-  placeholder="تاریخ تولد"
-  [value]="selectedDate"
-  [minDate]="{
-  year:1405,
-  month:1,
-  day:1
-}"
-  [maxDate]="{
-  year:1405,
-  month:12,
-  day:29
-}"
-  [disabledDates]="disabledDates"
-  [enableTime]="true"
-  format="DD MMMM YYYY"
-  (dateChange)="onDateChange($event)"
->
-</ngx-date-picker>
-```
-
----
-
-# JalaliDate Interface
+### `JalaliDate`
 
 ```ts
 export interface JalaliDate {
   year: number;
-
   month: number;
-
   day: number;
-
   hour?: number;
-
   minute?: number;
 }
 ```
 
----
+### Component inputs and output
 
-# Configuration Options
+| Name | Type | Purpose |
+| --- | --- | --- |
+| `value` | `JalaliDate` | Initial/controlled date value |
+| `placeholder` | `string` | Placeholder displayed in the input |
+| `enableTime` | `boolean` | Enable time selection |
+| `format` | `string` | Display date format |
+| `minDate` | `JalaliDate` | Earliest selectable date |
+| `maxDate` | `JalaliDate` | Latest selectable date |
+| `disabledDates` | `JalaliDate[]` | List of unselectable dates |
+| `disabled` | `boolean` | Disable the control |
+| `dateChange` | Event | Receive a newly selected `JalaliDate` |
 
-| Option        | Type         | Default      | Description             |
-| ------------- | ------------ | ------------ | ----------------------- |
-| value         | JalaliDate   | undefined    | Initial selected date   |
-| placeholder   | string       | انتخاب تاریخ | Input placeholder       |
-| enableTime    | boolean      | false        | Enable time picker      |
-| format        | string       | YYYY/MM/DD   | Display format          |
-| minDate       | JalaliDate   | undefined    | Minimum selectable date |
-| maxDate       | JalaliDate   | undefined    | Maximum selectable date |
-| disabledDates | JalaliDate[] | []           | Disabled dates          |
-| disabled      | boolean      | false        | Disable component       |
+These options are based on the library's existing documented API. Check the specific release you install when integrating with production software.
 
----
+## Repository structure and development
 
-# Angular Compatibility
+This is an **Angular workspace**. The root `package.json` is private and contains build/test tooling; the reusable library lives under `projects/`.
 
-| Angular Version | Support |
-| --------------- | ------- |
-| Angular 20      | ✅      |
-| Angular 19      | ✅      |
-| Angular 18      | ✅      |
-| Angular 17      | ✅      |
-| Angular 16      | ✅      |
-| Angular 15      | ✅      |
+```bash
+# Clone the source
+ git clone https://github.com/arazshamsaddinlouy/ngx-persian-datepicker.git
+ cd ngx-persian-datepicker
 
----
+# Install project dependencies
+ npm ci
 
-# Contributing
+# Run an Angular build
+ npm run build
 
-Contributions are welcome ❤️
+# Run the project's tests (requires a supported browser/test environment)
+ npm run test
+```
 
-If you find a bug, have an idea, or want to improve this project:
+The workspace currently declares Angular 20 and uses `jalaali-js` for Jalali date calculations. Run tests and the build locally before publishing a package update.
 
-- Open an issue
-- Submit a pull request
-- Share your feedback
+## Contributions
 
-I would be happy to see developers from the Angular community contribute and help make this package better.
+Issues, bug reports and pull requests are welcome. Useful contributions include accessibility improvements, keyboard navigation, Angular compatibility tests, new date-format scenarios and visual examples.
 
----
+1. Open an issue to describe a problem or proposal.
+2. Create a branch and implement the change.
+3. Include tests where applicable.
+4. Submit a pull request with a clear description and screenshots if the UI changed.
 
-# Author
+## Maintainer
 
-Created by **Araz Shamsaddinlouy**
+**Araz Shamsaddinlouy** — Senior Frontend Engineer
 
-Senior Front-End Engineer focused on:
-
-- Angular
-- React
-- Next.js
-- TypeScript
-
-## Connect with me
-
-LinkedIn:
-
-https://linkedin.com/in/araz-shams
-
-Portfolio:
-
-https://arazshams.vercel.app
-
-GitHub:
-
-https://github.com/arazshamsaddinlouy
+[Portfolio](https://arazshams.vercel.app) · [LinkedIn](https://www.linkedin.com/in/araz-shams/) · [GitHub](https://github.com/arazshamsaddinlouy)
 
 ---
 
-# License
-
-MIT License
+> **License:** See the repository/package's actual license metadata and `LICENSE` file before reusing the code. A license statement in a README alone is not a substitute for a license file.
